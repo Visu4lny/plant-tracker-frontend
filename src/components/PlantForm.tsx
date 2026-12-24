@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { Household, Plant, PlantInput } from "../types";
 import { plantsApi } from "../api";
+import { parseInterval } from "../wateringSchedule";
+import { WateringIntervalInput } from "./WateringIntervalInput";
 import "./PlantForm.css";
 
 interface PlantFormProps {
@@ -20,7 +22,8 @@ export const PlantForm = ({ plant, households, onSuccess }: PlantFormProps) => {
     mode: 'onBlur',
     defaultValues: {
       name: plant?.name ?? '',
-      householdId: households.length === 1 ? households[0].id : ''
+      householdId: households.length === 1 ? households[0].id : '',
+      wateringIntervalDays: null
     }
   })
 
@@ -36,7 +39,7 @@ export const PlantForm = ({ plant, households, onSuccess }: PlantFormProps) => {
       if (plant) {
         await plantsApi.rename(plant.id, name);
       } else {
-        await plantsApi.create({ name, householdId: data.householdId });
+        await plantsApi.create({ ...data, name });
       }
       onSuccess();
     } catch (err) {
@@ -70,6 +73,8 @@ export const PlantForm = ({ plant, households, onSuccess }: PlantFormProps) => {
           </select>
           {errors.householdId && <span className="error">{errors.householdId.message}</span>}
         </>}
+
+        {!plant && <WateringIntervalInput {...register('wateringIntervalDays', { setValueAs: parseInterval })} />}
 
         <button type="submit">
           {loading ? 'Saving...' : 'Save'}
