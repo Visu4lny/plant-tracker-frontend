@@ -1,0 +1,8 @@
+.move-plants {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  max-height: 40vh;
+  overflow-y: auto;
+}

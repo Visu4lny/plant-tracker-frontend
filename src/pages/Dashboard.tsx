@@ -1,11 +1,14 @@
 import "./Dashboard.css";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { PlantList } from "../components/PlantList";
 import type { Plant } from "../types";
-import { useEffect, useState } from "react";
-import { plantsApi } from "../api";
+import { useState } from "react";
+import { householdsApi, plantsApi } from "../api";
 import { Modal } from "../components/Modal";
+import { MovePlantsForm } from "../components/MovePlantsForm";
 import { PlantForm } from "../components/PlantForm";
+import { inviteCode } from "../inviteCode";
+import { useFreshData } from "../hooks/useFreshData";
 
 export const DashboardPage = () => {
 
@@ -13,31 +16,18 @@ export const DashboardPage = () => {
 
   const handleLogout = () => {
     localStorage.removeItem('authToken');
+    inviteCode.clear();
     navigate('/login');
   }
 
-  const [plants, setPlants] = useState<Plant[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchPlants = async () => {
-    try {
-      const plantsData = await plantsApi.getAll();
-      setPlants(plantsData);
-      setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load plants');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchPlants();
-  }, []);
+  const { data, loading, error, setError, reload } = useFreshData(
+    () => Promise.all([plantsApi.getAll(), householdsApi.getAll()])
+  );
+  const [plants, households] = data ?? [[], []];
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [plantToRename, setPlantToRename] = useState<Plant>();
+  const [isMoveOpen, setIsMoveOpen] = useState(false);
 
   const openPlantForm = (plant?: Plant) => {
     setPlantToRename(plant);
@@ -47,7 +37,7 @@ export const DashboardPage = () => {
   const waterPlant = async (id: string) => {
     try {
       await plantsApi.updateLastWatered(id);
-      fetchPlants();
+      reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to water plant');
     }
@@ -56,39 +46,50 @@ export const DashboardPage = () => {
   const deletePlant = async (id: string) => {
     try {
       await plantsApi.delete(id);
-      fetchPlants();
+      reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete plant');
     }
   }
 
   const handleSuccess = () => {
-    fetchPlants();
+    reload();
     setIsModalOpen(false);
+    setIsMoveOpen(false);
   }
 
   return (
     <div className="dashboard-container">
       <header className="dashboard-header">
         <h1>My Plants</h1>
-        <button onClick={handleLogout}>Logout</button>
+        <nav className="dashboard-nav">
+          <Link to="/households">Households</Link>
+          <button onClick={handleLogout}>Logout</button>
+        </nav>
       </header>
 
       <div className="toolbar">
-        <button onClick={() => openPlantForm()}>Add Plant</button>
+        <button onClick={() => openPlantForm()} disabled={!data}>Add Plant</button>
+        {households.length > 1 && <button onClick={() => setIsMoveOpen(true)}>Move plants</button>}
       </div>
 
       {error && <div className="toolbar error">{error}</div>}
 
       <main>
         {loading && <div>Loading plants...</div>}
-        {!loading && <PlantList plants={plants} onWater={waterPlant} onRename={openPlantForm} onDelete={deletePlant}/>}
+        {!loading && <PlantList plants={plants} households={households} onWater={waterPlant} onRename={openPlantForm} onDelete={deletePlant}/>}
       </main>
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       >
-        <PlantForm plant={plantToRename} onSuccess={handleSuccess} />
+        <PlantForm plant={plantToRename} households={households} onSuccess={handleSuccess} />
+      </Modal>
+      <Modal
+        isOpen={isMoveOpen}
+        onClose={() => setIsMoveOpen(false)}
+      >
+        <MovePlantsForm plants={plants} households={households} onSuccess={handleSuccess} />
       </Modal>
 
     </div>

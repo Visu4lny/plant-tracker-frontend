@@ -3,6 +3,7 @@ import type { RegisterCredentials } from "../types";
 import { useForm } from "react-hook-form";
 import "./RegisterPage.css";
 import { authApi } from "../api";
+import { inviteCode, pathAfterLogin } from "../inviteCode";
 import { Link, useNavigate } from "react-router-dom";
 
 export const RegisterPage = () => {
@@ -16,6 +17,7 @@ export const RegisterPage = () => {
       mode: 'onBlur',
       defaultValues: {
         email: '',
+        username: '',
         password: '',
         confirmedPassword: ''
       }
@@ -34,7 +36,7 @@ export const RegisterPage = () => {
     try {
       const response = await authApi.register(data);
       localStorage.setItem('authToken', response.jwt);
-      navigate('/dashboard')
+      navigate(pathAfterLogin())
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed');
     } finally {
@@ -45,6 +47,7 @@ export const RegisterPage = () => {
   return (
     <div className="RegisterPage">
       <h2>Register Form</h2>
+      {inviteCode.get() && <p>Register to join the household</p>}
       <form onSubmit={handleSubmit(onSubmit)}>
         <span className="input-name">Email:</span>
         <input
@@ -55,6 +58,16 @@ export const RegisterPage = () => {
           pattern: {value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid format'}
           })} />
         {errors.email && <span className="error">{errors.email.message}</span>}
+
+        <span className="input-name">Username:</span>
+        <input
+          {...register('username', {
+            validate: (value) => {
+              const { length } = value.trim();
+              return (length >= 3 && length <= 20) || 'Username must be between 3 and 20 characters';
+            }
+          })} />
+        {errors.username && <span className="error">{errors.username.message}</span>}
 
         <span className="input-name">Password:</span>
         <input 

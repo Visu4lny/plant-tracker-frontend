@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import type { Plant, PlantInput } from "../types";
+import type { Household, Plant, PlantInput } from "../types";
 import { plantsApi } from "../api";
 import "./PlantForm.css";
 
 interface PlantFormProps {
   plant?: Plant; // The plant to rename, or nothing to add a new one
+  households: Household[];
   onSuccess: () => void;
 }
 
-export const PlantForm = ({ plant, onSuccess }: PlantFormProps) => {
+export const PlantForm = ({ plant, households, onSuccess }: PlantFormProps) => {
 
   const {
     register,
@@ -18,7 +19,8 @@ export const PlantForm = ({ plant, onSuccess }: PlantFormProps) => {
   } = useForm<PlantInput>({
     mode: 'onBlur',
     defaultValues: {
-      name: plant?.name ?? ''
+      name: plant?.name ?? '',
+      householdId: households.length === 1 ? households[0].id : ''
     }
   })
 
@@ -30,11 +32,11 @@ export const PlantForm = ({ plant, onSuccess }: PlantFormProps) => {
     setError(null);
 
     try {
-      const input = { name: data.name.trim() };
+      const name = data.name.trim();
       if (plant) {
-        await plantsApi.rename(plant.id, input);
+        await plantsApi.rename(plant.id, name);
       } else {
-        await plantsApi.create(input);
+        await plantsApi.create({ name, householdId: data.householdId });
       }
       onSuccess();
     } catch (err) {
@@ -59,6 +61,15 @@ export const PlantForm = ({ plant, onSuccess }: PlantFormProps) => {
           })}
         />
         {errors.name && <span className="error">{errors.name.message}</span>}
+
+        {!plant && households.length > 1 && <>
+          <label className="input-name" htmlFor="plant-household">Household:</label>
+          <select id="plant-household" {...register('householdId', { required: 'Choose a household' })}>
+            <option value="" disabled>Choose a household</option>
+            {households.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
+          </select>
+          {errors.householdId && <span className="error">{errors.householdId.message}</span>}
+        </>}
 
         <button type="submit">
           {loading ? 'Saving...' : 'Save'}
