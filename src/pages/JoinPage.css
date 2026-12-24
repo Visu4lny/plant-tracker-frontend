@@ -1,6 +1,11 @@
 .JoinPage {
-  margin: auto;
   max-width: 30rem;
-  padding: 2rem;
+  margin: 0 auto;
   text-align: center;
+}
+
+.join-toolbar {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
 }

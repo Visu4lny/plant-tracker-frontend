@@ -9,6 +9,7 @@ A simple plant-tracking dashboard built with **React**, **TypeScript**, and **Vi
 - Add, rename, water and delete plants
 - A watering interval for each plant, and a dashboard that shows overdue plants first
 - Undo a watering, and a watering history for each plant
+- Layouts for phones from 360 px wide, with one tap to water a plant
 - Households whose members share their plants, with invite links, and moving plants between them
 - Changes by others appear when returning to the app
 
@@ -43,6 +44,8 @@ src/
 │   ├── PrivateRoute.tsx       # Sends visitors without a token to the login page
 │   ├── PlantList.tsx          # Renders a list of PlantCard
 │   ├── PlantCard.tsx          # Displays a single plant
+│   ├── PlantStatus.tsx        # Due date and last watering of a plant
+│   ├── PlantDetails.tsx       # History, schedule, rename and delete of a plant
 │   ├── PlantForm.tsx          # Adds or renames a plant
 │   ├── WateringIntervalForm.tsx  # Sets or removes the watering interval of a plant
 │   ├── WateringIntervalInput.tsx

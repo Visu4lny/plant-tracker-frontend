@@ -1,61 +1,56 @@
 .dashboard-container {
-  min-height: 100vh;
-  background-color: #fafafa;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .dashboard-header {
-  display: flex;                                                                                                                                                
+  display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;                                                                                                                                          
-  padding: 1rem 2rem;                                                                                                                                           
-  background-color: #fff;
-  border-bottom: 1px solid #ddd; 
-  width: 100%;
-  max-width: 1200px;
+  align-items: center;
+  gap: 0 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #ddd;
 }
 
 .dashboard-nav {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 1rem;
 }
 
 .toolbar {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   justify-content: center;
-  padding: 1rem;
+  padding: 1rem 0;
 }
 
 main {
+  flex: 1;
   display: flex;
   justify-content: center;
-  padding: 0.5rem;
 }
 
-.error {
-  color: red;
-}
-
-.undo-list {
-  position: fixed;
+/* Sticky instead of fixed, so that the end of the list can be scrolled clear of it */
+.notices {
+  position: sticky;
   bottom: 1rem;
-  left: 1rem;
-  right: 1rem;
+  width: 100%;
   max-width: 400px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  max-height: 40dvh;
+  overflow-y: auto;
   margin: 0 auto;
-  padding: 0;
-  list-style: none;
 }
 
-.undo-list li {
+.notice {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
+  margin-top: 0.5rem;
   padding: 0.5rem 1rem;
   border: 1px solid #ddd;
   border-radius: 8px;

@@ -12,7 +12,7 @@ export const Modal = ({ isOpen, onClose, children }: ModalProps) => {
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose}>x</button>
+        <button className="modal-close" aria-label="Close" onClick={onClose}>x</button>
         {children}
       </div>
     </div>

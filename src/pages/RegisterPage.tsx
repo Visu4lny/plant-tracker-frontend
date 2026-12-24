@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { RegisterCredentials } from "../types";
 import { useForm } from "react-hook-form";
-import "./RegisterPage.css";
+import "./AuthPage.css";
 import { authApi } from "../api";
 import { inviteCode, pathAfterLogin } from "../inviteCode";
 import { Link, useNavigate } from "react-router-dom";
@@ -45,7 +45,7 @@ export const RegisterPage = () => {
   };
   
   return (
-    <div className="RegisterPage">
+    <div className="auth-page">
       <h2>Register Form</h2>
       {inviteCode.get() && <p>Register to join the household</p>}
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -92,7 +92,7 @@ export const RegisterPage = () => {
           })} />
         {errors.confirmedPassword && <span className="error">{errors.confirmedPassword.message}</span>}
 
-        <button type="submit">
+        <button type="submit" disabled={loading}>
           {loading ? 'Registering...' : 'Register'}
         </button>
         {error && <div className="error">{error}</div>}

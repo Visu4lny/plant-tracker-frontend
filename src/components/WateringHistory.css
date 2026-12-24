@@ -1,8 +1,6 @@
 .history-waterings {
   padding: 0;
   list-style: none;
-  max-height: 60vh;
-  overflow-y: auto;
 }
 
 .history-waterings li {
