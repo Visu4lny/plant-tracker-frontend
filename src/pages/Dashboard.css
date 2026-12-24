@@ -18,31 +18,45 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+  margin-left: auto;
+}
+
+/* Looks like the link next to it */
+.dashboard-nav button {
+  padding: 0;
+  background: none;
+  color: #535bf2;
 }
 
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  justify-content: center;
+  gap: 0.75rem;
   padding: 1rem 0;
+}
+
+.toolbar button {
+  flex: 1;
+}
+
+@media (min-width: 600px) {
+  .toolbar button {
+    flex: none;
+  }
 }
 
 main {
   flex: 1;
-  display: flex;
-  justify-content: center;
 }
 
-/* Sticky instead of fixed, so that the end of the list can be scrolled clear of it */
+/* A solid bar along the bottom edge, so that no part of the list shows around it. Sticky instead of fixed,
+   so that the end of the list can be scrolled clear of it. The margins cancel the padding of #root */
 .notices {
   position: sticky;
-  bottom: 1rem;
-  width: 100%;
-  max-width: 400px;
-  max-height: 40dvh;
+  bottom: 0;
+  max-height: 11rem;
   overflow-y: auto;
-  margin: 0 auto;
+  margin: 0 -1rem -1rem;
 }
 
 .notice {
@@ -50,9 +64,18 @@ main {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  margin-top: 0.5rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background: #fff;
+  padding: 0.25rem 1rem;
+  background: #213547;
+  color: #fff;
+}
+
+.notice.error {
+  background: #b00020;
+}
+
+.notice button {
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
 }

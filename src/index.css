@@ -86,10 +86,10 @@ button {
   padding: 0.5em 1em;
   font: inherit;
   font-weight: 500;
-  background-color: #fff;
-  color: #000;
-  border: 1px solid #000;
-  border-radius: 8px;
+  background-color: #e9eafe;
+  color: #3a41c9;
+  border: none;
+  border-radius: 10px;
   cursor: pointer;
   /* A quick second tap must not zoom the page */
   touch-action: manipulation;
@@ -113,12 +113,11 @@ form button {
 
 .button-primary {
   background-color: #535bf2;
-  border-color: #535bf2;
   color: #fff;
 }
 
 .button-danger {
-  border-color: #b00020;
+  background-color: #fdecee;
   color: #b00020;
 }
 

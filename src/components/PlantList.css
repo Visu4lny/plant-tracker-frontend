@@ -1,7 +1,3 @@
-.plantList-container {
-  width: 100%;
-}
-
 .plantList-container ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -9,4 +5,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.plantList-container section + section {
+  margin-top: 1.5rem;
+}
+
+.plantList-container h2 {
+  margin: 0 0 0.75rem;
 }

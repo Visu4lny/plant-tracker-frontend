@@ -112,12 +112,12 @@ export const DashboardPage = () => {
         <h1>My Plants</h1>
         <nav className="dashboard-nav">
           <Link to="/households">Households</Link>
-          <button onClick={handleLogout}>Logout</button>
+          <button onClick={handleLogout}>Log out</button>
         </nav>
       </header>
 
       <div className="toolbar">
-        <button onClick={() => setIsAddOpen(true)} disabled={!data}>Add Plant</button>
+        <button onClick={() => setIsAddOpen(true)} disabled={!data}>Add plant</button>
         {households.length > 1 && <button onClick={() => setIsMoveOpen(true)}>Move plants</button>}
       </div>
 
