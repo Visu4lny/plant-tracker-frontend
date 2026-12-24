@@ -7,6 +7,8 @@ A simple plant-tracking dashboard built with **React**, **TypeScript**, and **Vi
 - Protected dashboard that returns to the login page when the login has expired
 - List of plants with the date they were last watered
 - Add, rename, water and delete plants
+- Households whose members share their plants, with invite links, and moving plants between them
+- Changes by others appear when returning to the app
 
 What comes next is described in the [specs](https://github.com/Visu4lny/plant-tracker/tree/main/specs).
 
@@ -25,19 +27,28 @@ src/
 ├── api/                       # Requests to the API
 │   ├── client.ts              # Adds the token, handles errors and expired logins
 │   ├── auth.ts
+│   ├── households.ts
 │   └── plants.ts
 ├── pages/
 │   ├── RegisterPage.tsx
 │   ├── LoginPage.tsx
-│   └── Dashboard.tsx          # Main view after login
+│   ├── Dashboard.tsx          # Main view after login
+│   ├── HouseholdsPage.tsx     # Members, invite links, leaving and removing members
+│   └── JoinPage.tsx           # Opened by an invite link
 ├── components/
 │   ├── PrivateRoute.tsx       # Sends visitors without a token to the login page
 │   ├── PlantList.tsx          # Renders a list of PlantCard
 │   ├── PlantCard.tsx          # Displays a single plant
 │   ├── PlantForm.tsx          # Adds or renames a plant
+│   ├── MovePlantsForm.tsx     # Moves plants to another household
+│   ├── HouseholdCard.tsx      # Displays a single household
+│   ├── HouseholdForm.tsx      # Creates or renames a household
 │   └── Modal.tsx
+├── hooks/
+│   └── useFreshData.ts        # Loads data, and again when the user returns to the app
 ├── types/
 │   └── index.ts               # e.g., Plant, User type
+├── inviteCode.ts              # Remembers an opened invite link while logging in
 └── App.tsx                    # Routes
 ```
 

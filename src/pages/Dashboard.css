@@ -14,8 +14,15 @@
   max-width: 1200px;
 }
 
+.dashboard-nav {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
 .toolbar {
   display: flex;
+  gap: 1rem;
   justify-content: center;
   padding: 1rem;
 }

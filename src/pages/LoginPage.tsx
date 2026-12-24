@@ -3,6 +3,7 @@ import "./LoginPage.css";
 import { useState } from "react";
 import type { LoginCredentials } from "../types";
 import { authApi } from "../api";
+import { inviteCode, pathAfterLogin } from "../inviteCode";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 export const LoginPage = () => {
@@ -31,7 +32,7 @@ export const LoginPage = () => {
     try {
       const response = await authApi.login(data);
       localStorage.setItem('authToken', response.jwt);
-      navigate('/dashboard');
+      navigate(pathAfterLogin());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');
     } finally {
@@ -43,6 +44,7 @@ export const LoginPage = () => {
     <div className="LoginPage">
       <h2>Login Form</h2>
       {searchParams.has('expired') && <p>Please log in again</p>}
+      {inviteCode.get() && <p>Log in or register to join the household</p>}
       <form onSubmit={handleSubmit(onSubmit)}>
         <span className="input-name">Email:</span>
         <input
