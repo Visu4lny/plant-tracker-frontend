@@ -7,6 +7,7 @@ A simple plant-tracking dashboard built with **React**, **TypeScript**, and **Vi
 - Protected dashboard that returns to the login page when the login has expired
 - List of plants with who last watered them and when
 - Add, rename, water and delete plants
+- A watering interval for each plant, and a dashboard that shows overdue plants first
 - Undo a watering, and a watering history for each plant
 - Households whose members share their plants, with invite links, and moving plants between them
 - Changes by others appear when returning to the app
@@ -20,6 +21,7 @@ What comes next is described in the [specs](https://github.com/Visu4lny/plant-tr
 - **Forms**: React Hook Form
 - **HTTP client**: Axios
 - **Styling**: Plain CSS
+- **Tests**: Vitest
 
 ## Project Structure
 
@@ -42,6 +44,8 @@ src/
 │   ├── PlantList.tsx          # Renders a list of PlantCard
 │   ├── PlantCard.tsx          # Displays a single plant
 │   ├── PlantForm.tsx          # Adds or renames a plant
+│   ├── WateringIntervalForm.tsx  # Sets or removes the watering interval of a plant
+│   ├── WateringIntervalInput.tsx
 │   ├── WateringHistory.tsx    # Lists and deletes the waterings of a plant
 │   ├── UndoWatering.tsx       # Offers undo for a short time after watering
 │   ├── MovePlantsForm.tsx     # Moves plants to another household
@@ -53,6 +57,7 @@ src/
 ├── types/
 │   └── index.ts               # e.g., Plant, User type
 ├── formatWatering.ts          # Shows when a plant was watered and by whom
+├── wateringSchedule.ts        # Works out when a plant is due and groups plants by it
 ├── inviteCode.ts              # Remembers an opened invite link while logging in
 └── App.tsx                    # Routes
 ```
@@ -62,8 +67,15 @@ src/
 Start the [API](https://github.com/Visu4lny/plant-tracker#getting-started) first. The frontend expects
 it at `http://localhost:8080/api`. For another address, set `VITE_API_BASE_URL` in a `.env.local` file.
 
+Node.js 22.12 or a later LTS version is required.
+
 ```bash
 npm install
 npm run dev
 ```
 Open <http://localhost:5173>
+
+Run the tests with:
+```bash
+npm test
+```

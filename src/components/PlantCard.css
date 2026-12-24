@@ -5,3 +5,8 @@
   margin: 0.5rem;
   background: #fff;
 }
+
+.plant-container .overdue {
+  color: #b00020;
+  font-weight: 600;
+}

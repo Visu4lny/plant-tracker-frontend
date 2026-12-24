@@ -1,0 +1,111 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Plant } from "./types";
+import { daysUntilDue, formatDue, groupByDue, parseInterval } from "./wateringSchedule";
+
+const setTimeZone = (zone: string) => vi.stubEnv('TZ', zone);
+
+// Set here too, because the dates in it.each are created before any beforeEach
+setTimeZone('Europe/Warsaw');
+beforeEach(() => {
+  setTimeZone('Europe/Warsaw');
+});
+
+const plant = (name: string, wateringIntervalDays: number | null, lastWatered: Date | null): Plant => ({
+  id: name,
+  name,
+  lastWateredAt: lastWatered && lastWatered.toISOString(),
+  lastWateredBy: null,
+  wateringIntervalDays,
+  householdId: 'home'
+});
+
+// Months count from 0, so 5 is June. Dates without a zone are in the time zone of the device
+const june = (day: number, hour = 12, minute = 0) => new Date(2026, 5, day, hour, minute);
+
+describe('daysUntilDue', () => {
+  it.each([
+    [june(1, 0, 0), june(8, 23, 59)],
+    [june(1, 23, 59), june(8, 0, 0)]
+  ])('is 0 on 8 June for an interval of 7 and a watering on 1 June, whatever the time', (watered, now) => {
+    expect(daysUntilDue(plant('Aloe', 7, watered), now)).toBe(0);
+  });
+
+  it('counts the days before and after the due date', () => {
+    const aloe = plant('Aloe', 7, june(1));
+
+    expect(daysUntilDue(aloe, june(7, 23, 59))).toBe(1);
+    expect(daysUntilDue(aloe, june(9, 0, 0))).toBe(-1);
+  });
+
+  it('uses the calendar day of the device, not of UTC', () => {
+    // 22:30 UTC on 1 June is already 2 June in Warsaw, but still 1 June in New York
+    const aloe = plant('Aloe', 7, new Date('2026-06-01T22:30:00Z'));
+    const now = new Date('2026-06-08T12:00:00Z');
+
+    expect(daysUntilDue(aloe, now)).toBe(1);
+    setTimeZone('America/New_York');
+    expect(daysUntilDue(aloe, now)).toBe(0);
+  });
+
+  it.each([
+    ['spring', new Date(2026, 2, 28, 23, 30), new Date(2026, 2, 30, 0, 30)],
+    ['autumn', new Date(2026, 9, 24, 0, 30), new Date(2026, 9, 26, 23, 30)]
+  ])('is right across the clock change in %s', (_season, watered, now) => {
+    expect(watered.getTimezoneOffset()).not.toBe(now.getTimezoneOffset());
+    expect(daysUntilDue(plant('Aloe', 2, watered), now)).toBe(0);
+  });
+
+  it('is 0 for a plant that was never watered', () => {
+    expect(daysUntilDue(plant('Aloe', 7, null), june(1))).toBe(0);
+  });
+
+  it('is null without an interval', () => {
+    expect(daysUntilDue(plant('Aloe', null, june(1)), june(30))).toBeNull();
+  });
+});
+
+describe('groupByDue', () => {
+  const names = (plants: Plant[], now: Date) =>
+    groupByDue(plants, now).map(group => [group.title, ...group.plants.map(p => p.name)]);
+
+  it('puts the most urgent plants first', () => {
+    const plants = [
+      plant('Aloe', null, june(1)),
+      plant('Basil', 9, june(10)),
+      plant('Cactus', 3, june(10)),
+      plant('Dracaena', 1, june(10)),
+      plant('Fern', 5, june(10)),
+      plant('Ivy', 6, june(10)),
+      plant('Lily', 2, null),
+      plant('Monstera', null, null)
+    ];
+
+    expect(names(plants, june(15))).toEqual([
+      ['Overdue', 'Dracaena', 'Cactus'],
+      ['Due today', 'Fern', 'Lily'],
+      ['Upcoming', 'Ivy', 'Basil'],
+      ['No schedule', 'Aloe', 'Monstera']
+    ]);
+  });
+
+  it('moves a plant when it is watered, and when its interval is removed', () => {
+    expect(names([plant('Aloe', 7, june(1))], june(10))).toEqual([['Overdue', 'Aloe']]);
+    expect(names([plant('Aloe', 7, june(10))], june(10))).toEqual([['Upcoming', 'Aloe']]);
+    expect(names([plant('Aloe', null, june(1))], june(10))).toEqual([['No schedule', 'Aloe']]);
+  });
+});
+
+it.each([
+  [-3, 'Overdue by 3 days'],
+  [-1, 'Overdue by 1 day'],
+  [0, 'Due today'],
+  [1, 'Due in 1 day'],
+  [5, 'Due in 5 days']
+])('formatDue(%i) is "%s"', (days, text) => {
+  expect(formatDue(days)).toBe(text);
+});
+
+it('parseInterval treats an empty input as no schedule', () => {
+  expect(parseInterval('')).toBeNull();
+  expect(parseInterval('7')).toBe(7);
+});
