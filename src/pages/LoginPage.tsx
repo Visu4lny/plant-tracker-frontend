@@ -3,7 +3,7 @@ import "./LoginPage.css";
 import { useState } from "react";
 import type { LoginCredentials } from "../types";
 import { authApi } from "../api";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 export const LoginPage = () => {
   const {
@@ -22,6 +22,7 @@ export const LoginPage = () => {
   const [error, setError] = useState<string | null>(null);
 
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const onSubmit = async (data: LoginCredentials) => {
     setLoading(true);
@@ -41,6 +42,7 @@ export const LoginPage = () => {
   return (
     <div className="LoginPage">
       <h2>Login Form</h2>
+      {searchParams.has('expired') && <p>Please log in again</p>}
       <form onSubmit={handleSubmit(onSubmit)}>
         <span className="input-name">Email:</span>
         <input
@@ -64,6 +66,7 @@ export const LoginPage = () => {
         </button>
         {error && <div className="error">{error}</div>}
       </form>
+      <p>No account yet? <Link to="/register">Register</Link></p>
     </div>
   )
 }

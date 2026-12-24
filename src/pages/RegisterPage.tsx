@@ -3,7 +3,7 @@ import type { RegisterCredentials } from "../types";
 import { useForm } from "react-hook-form";
 import "./RegisterPage.css";
 import { authApi } from "../api";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export const RegisterPage = () => {
 
@@ -84,6 +84,7 @@ export const RegisterPage = () => {
         </button>
         {error && <div className="error">{error}</div>}
       </form>
+      <p>Already have an account? <Link to="/login">Log in</Link></p>
     </div>
   )
 }
