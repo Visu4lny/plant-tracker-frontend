@@ -11,9 +11,6 @@ export const plantsApi = {
   rename: (id: string, name: string): Promise<Plant> =>
     api.patch<Plant>(`/plants/${id}/name`, { name }) as unknown as Promise<Plant>,
 
-  updateLastWatered: (id: string): Promise<Plant> =>
-    api.patch<Plant>(`/plants/${id}/last-watered`) as unknown as Promise<Plant>,
-
   move: (plantIds: string[], householdId: string): Promise<void> =>
     api.post('/plants/move', { plantIds, householdId }) as unknown as Promise<void>,
 

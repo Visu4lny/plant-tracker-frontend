@@ -3,10 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { PlantList } from "../components/PlantList";
 import type { Plant } from "../types";
 import { useState } from "react";
-import { householdsApi, plantsApi } from "../api";
+import { householdsApi, plantsApi, wateringsApi } from "../api";
 import { Modal } from "../components/Modal";
 import { MovePlantsForm } from "../components/MovePlantsForm";
 import { PlantForm } from "../components/PlantForm";
+import { UndoWatering } from "../components/UndoWatering";
+import { WateringHistory } from "../components/WateringHistory";
 import { inviteCode } from "../inviteCode";
 import { useFreshData } from "../hooks/useFreshData";
 
@@ -28,6 +30,11 @@ export const DashboardPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [plantToRename, setPlantToRename] = useState<Plant>();
   const [isMoveOpen, setIsMoveOpen] = useState(false);
+  const [historyPlantId, setHistoryPlantId] = useState<string>();
+  const [undoable, setUndoable] = useState<{ id: string, plantId: string }[]>([]);
+
+  // Looked up again, because the plant can be renamed or gone after a reload
+  const historyPlant = plants.find(p => p.id === historyPlantId);
 
   const openPlantForm = (plant?: Plant) => {
     setPlantToRename(plant);
@@ -36,10 +43,28 @@ export const DashboardPage = () => {
 
   const waterPlant = async (id: string) => {
     try {
-      await plantsApi.updateLastWatered(id);
-      reload();
+      const watering = await wateringsApi.create(id);
+      setUndoable(waterings => [...waterings, { id: watering.id, plantId: id }]);
+      await reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to water plant');
+    }
+  }
+
+  const stopOfferingUndo = (wateringId: string) =>
+    setUndoable(waterings => waterings.filter(w => w.id !== wateringId));
+
+  const handleWateringDeleted = (wateringId: string) => {
+    stopOfferingUndo(wateringId);
+    reload();
+  }
+
+  const undoWatering = async (plantId: string, wateringId: string) => {
+    try {
+      await wateringsApi.delete(plantId, wateringId);
+      handleWateringDeleted(wateringId);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to undo the watering');
     }
   }
 
@@ -77,7 +102,7 @@ export const DashboardPage = () => {
 
       <main>
         {loading && <div>Loading plants...</div>}
-        {!loading && <PlantList plants={plants} households={households} onWater={waterPlant} onRename={openPlantForm} onDelete={deletePlant}/>}
+        {!loading && <PlantList plants={plants} households={households} onWater={waterPlant} onHistory={(plant) => setHistoryPlantId(plant.id)} onRename={openPlantForm} onDelete={deletePlant}/>}
       </main>
       <Modal
         isOpen={isModalOpen}
@@ -91,7 +116,26 @@ export const DashboardPage = () => {
       >
         <MovePlantsForm plants={plants} households={households} onSuccess={handleSuccess} />
       </Modal>
+      <Modal
+        isOpen={!!historyPlant}
+        onClose={() => setHistoryPlantId(undefined)}
+      >
+        {historyPlant && <WateringHistory plant={historyPlant} onDelete={handleWateringDeleted} />}
+      </Modal>
 
+      <div role="status">
+        <ul className="undo-list">
+          {undoable.map(({ id, plantId }) => {
+            const plant = plants.find(p => p.id === plantId);
+            return plant && <UndoWatering
+              key={id}
+              plantName={plant.name}
+              onUndo={() => undoWatering(plantId, id)}
+              onExpire={() => stopOfferingUndo(id)}
+            />;
+          })}
+        </ul>
+      </div>
     </div>
   )
 }
