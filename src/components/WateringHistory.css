@@ -1,0 +1,19 @@
+.history-waterings {
+  padding: 0;
+  list-style: none;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.history-waterings li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.5rem;
+}
+
+.history-pages {
+  display: flex;
+  justify-content: space-between;
+}

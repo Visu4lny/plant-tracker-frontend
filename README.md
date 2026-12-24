@@ -5,8 +5,9 @@ A simple plant-tracking dashboard built with **React**, **TypeScript**, and **Vi
 ## Features
 - User registration and login, with a JWT that is valid for 24 hours
 - Protected dashboard that returns to the login page when the login has expired
-- List of plants with the date they were last watered
+- List of plants with who last watered them and when
 - Add, rename, water and delete plants
+- Undo a watering, and a watering history for each plant
 - Households whose members share their plants, with invite links, and moving plants between them
 - Changes by others appear when returning to the app
 
@@ -28,7 +29,8 @@ src/
 │   ├── client.ts              # Adds the token, handles errors and expired logins
 │   ├── auth.ts
 │   ├── households.ts
-│   └── plants.ts
+│   ├── plants.ts
+│   └── waterings.ts
 ├── pages/
 │   ├── RegisterPage.tsx
 │   ├── LoginPage.tsx
@@ -40,6 +42,8 @@ src/
 │   ├── PlantList.tsx          # Renders a list of PlantCard
 │   ├── PlantCard.tsx          # Displays a single plant
 │   ├── PlantForm.tsx          # Adds or renames a plant
+│   ├── WateringHistory.tsx    # Lists and deletes the waterings of a plant
+│   ├── UndoWatering.tsx       # Offers undo for a short time after watering
 │   ├── MovePlantsForm.tsx     # Moves plants to another household
 │   ├── HouseholdCard.tsx      # Displays a single household
 │   ├── HouseholdForm.tsx      # Creates or renames a household
@@ -48,6 +52,7 @@ src/
 │   └── useFreshData.ts        # Loads data, and again when the user returns to the app
 ├── types/
 │   └── index.ts               # e.g., Plant, User type
+├── formatWatering.ts          # Shows when a plant was watered and by whom
 ├── inviteCode.ts              # Remembers an opened invite link while logging in
 └── App.tsx                    # Routes
 ```

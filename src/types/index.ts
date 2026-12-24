@@ -1,8 +1,20 @@
 export type Plant =  {
     id: string; // UUID
     name: string;
-    lastWateredAt?: string;
+    lastWateredAt: string | null; // Null if never watered
+    lastWateredBy: string | null; // Null if never watered or unknown
     householdId: string;
+}
+
+export type Watering = {
+    id: string; // UUID
+    wateredAt: string;
+    wateredBy: string | null; // Null if unknown
+}
+
+export type WateringHistory = {
+    waterings: Watering[];
+    hasNext: boolean;
 }
 
 export type PlantInput = {
