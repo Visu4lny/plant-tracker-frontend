@@ -24,6 +24,7 @@ export const DashboardPage = () => {
     try {
       const plantsData = await plantsApi.getAll();
       setPlants(plantsData);
+      setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load plants');
     } finally {
@@ -36,9 +37,11 @@ export const DashboardPage = () => {
   }, []);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [plantToRename, setPlantToRename] = useState<Plant>();
 
-  const addPlant = () => {
-    setIsModalOpen(true)
+  const openPlantForm = (plant?: Plant) => {
+    setPlantToRename(plant);
+    setIsModalOpen(true);
   }
 
   const waterPlant = async (id: string) => {
@@ -72,19 +75,20 @@ export const DashboardPage = () => {
       </header>
 
       <div className="toolbar">
-        <button onClick={addPlant}>Add Plant</button>
+        <button onClick={() => openPlantForm()}>Add Plant</button>
       </div>
+
+      {error && <div className="toolbar error">{error}</div>}
 
       <main>
         {loading && <div>Loading plants...</div>}
-        {error && <div className="error">{error}</div>}
-        {!loading && !error && <PlantList plants={plants} onWater={waterPlant} onDelete={deletePlant}/>}
+        {!loading && <PlantList plants={plants} onWater={waterPlant} onRename={openPlantForm} onDelete={deletePlant}/>}
       </main>
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       >
-        <PlantForm onSuccess={handleSuccess} />
+        <PlantForm plant={plantToRename} onSuccess={handleSuccess} />
       </Modal>
 
     </div>

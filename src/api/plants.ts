@@ -8,6 +8,9 @@ export const plantsApi = {
   create: (plant: PlantInput): Promise<Plant> =>
     api.post<Plant>('/plants', plant) as unknown as Promise<Plant>,
 
+  rename: (id: string, plant: PlantInput): Promise<Plant> =>
+    api.patch<Plant>(`/plants/${id}/name`, plant) as unknown as Promise<Plant>,
+
   updateLastWatered: (id: string): Promise<Plant> =>
     api.patch<Plant>(`/plants/${id}/last-watered`) as unknown as Promise<Plant>,
 

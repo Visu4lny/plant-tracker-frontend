@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import type { PlantInput } from "../types";
+import type { Plant, PlantInput } from "../types";
 import { plantsApi } from "../api";
 import "./PlantForm.css";
 
 interface PlantFormProps {
+  plant?: Plant; // The plant to rename, or nothing to add a new one
   onSuccess: () => void;
 }
 
-export const PlantForm = ({ onSuccess }: PlantFormProps) => {
+export const PlantForm = ({ plant, onSuccess }: PlantFormProps) => {
 
   const {
     register,
@@ -17,7 +18,7 @@ export const PlantForm = ({ onSuccess }: PlantFormProps) => {
   } = useForm<PlantInput>({
     mode: 'onBlur',
     defaultValues: {
-      name: ''
+      name: plant?.name ?? ''
     }
   })
 
@@ -29,10 +30,15 @@ export const PlantForm = ({ onSuccess }: PlantFormProps) => {
     setError(null);
 
     try {
-      await plantsApi.create(data);
+      const input = { name: data.name.trim() };
+      if (plant) {
+        await plantsApi.rename(plant.id, input);
+      } else {
+        await plantsApi.create(input);
+      }
       onSuccess();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Adding new Plant failed');
+      setError(err instanceof Error ? err.message : 'Saving the plant failed');
     } finally {
       setLoading(false);
     }
@@ -40,24 +46,22 @@ export const PlantForm = ({ onSuccess }: PlantFormProps) => {
 
   return (
     <div className="plantForm-container">
-      <h2>Add new Plant</h2>
+      <h2>{plant ? 'Rename plant' : 'Add new plant'}</h2>
       <form onSubmit={handleSubmit(onSubmit)}>
         <span className="input-name">Plant name:</span>
         <input
           placeholder="Plant name"
           {...register('name', {
-            required: 'Plant name is required',
-            minLength: { value: 3, message: 'Plant name needs to be at least 3 letters long'},
-            maxLength: { value: 50, message: 'Plant name must be no longer than 50 letters'},
-            validate: {
-              alphanumeric: (value) => /^[a-zA-Z0-9]+$/.test(value) || 'Only letters and numbers allowed'
+            validate: (value) => {
+              const { length } = value.trim();
+              return (length >= 3 && length <= 50) || 'Plant name must be between 3 and 50 characters';
             }
           })}
         />
         {errors.name && <span className="error">{errors.name.message}</span>}
 
         <button type="submit">
-          {loading ? 'Creating new plant...' : 'Create'}
+          {loading ? 'Saving...' : 'Save'}
         </button>
         {error && <div className="error">{error}</div>}
       </form>

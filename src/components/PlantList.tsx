@@ -5,10 +5,11 @@ import { PlantCard } from "./PlantCard";
 interface PlantListProps {
   plants: Plant[];
   onWater: (id: string) => void;
+  onRename: (plant: Plant) => void;
   onDelete: (id: string) => void;
 }
 
-export const PlantList = ({ plants, onWater, onDelete }: PlantListProps) => {
+export const PlantList = ({ plants, onWater, onRename, onDelete }: PlantListProps) => {
   return (
     <div className="plantList-container">
       <ul>
@@ -18,6 +19,7 @@ export const PlantList = ({ plants, onWater, onDelete }: PlantListProps) => {
             name={p.name}
             lastWateredAt={p.lastWateredAt}
             onWater={() => onWater(p.id)} 
+            onRename={() => onRename(p)}
             onDelete={() => onDelete(p.id)} 
           />)}
       </ul>

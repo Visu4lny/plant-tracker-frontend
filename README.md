@@ -2,43 +2,52 @@
 
 A simple plant-tracking dashboard built with **React**, **TypeScript**, and **Vite**. This frontend connects to a Spring Boot REST API ([plant-tracker](https://github.com/Visu4lny/plant-tracker)) to help users manage their houseplants.
 
-> *Currently in prototype phase: auth and plant display are mocked for local development.*
+## Features
+- User registration and login, with a JWT that is valid for 24 hours
+- Protected dashboard that returns to the login page when the login has expired
+- List of plants with the date they were last watered
+- Add, rename, water and delete plants
 
-## Features (Planned)
-- User registration & login
-- Authenticated dashboard
-- View list of plants with last-watered timestamps
-- Add/edit/delete plants
-- Protected routes
+What comes next is described in the [specs](https://github.com/Visu4lny/plant-tracker/tree/main/specs).
 
 ## Tech Stack
 - **Framework**: React + TypeScript
 - **Build Tool**: Vite
+- **Routing**: React Router
+- **Forms**: React Hook Form
+- **HTTP client**: Axios
 - **Styling**: Plain CSS
-- **Auth**: Token-based (mocked)
-- **API**: To integrate with Spring Boot backend (UUID user/plant IDs, `Instant` timestamps)
 
 ## Project Structure
 
 ```
 src/
+├── api/                       # Requests to the API
+│   ├── client.ts              # Adds the token, handles errors and expired logins
+│   ├── auth.ts
+│   └── plants.ts
 ├── pages/
 │   ├── RegisterPage.tsx
 │   ├── LoginPage.tsx
-│   └── DashboardPage.tsx      # Main view after login
+│   └── Dashboard.tsx          # Main view after login
 ├── components/
-│   ├── PlantList.tsx          # Renders list of PlantCard
-│   └── PlantCard.tsx          # Displays a single plant
+│   ├── PrivateRoute.tsx       # Sends visitors without a token to the login page
+│   ├── PlantList.tsx          # Renders a list of PlantCard
+│   ├── PlantCard.tsx          # Displays a single plant
+│   ├── PlantForm.tsx          # Adds or renames a plant
+│   └── Modal.tsx
 ├── types/
 │   └── index.ts               # e.g., Plant, User type
-└── App.tsx
+└── App.tsx                    # Routes
 ```
+
 ## Getting Started
+
+Start the [API](https://github.com/Visu4lny/plant-tracker#getting-started) first. The frontend expects
+it at `http://localhost:8080/api`. For another address, set `VITE_API_BASE_URL` in a `.env.local` file.
 
 ```bash
 npm install
 npm run dev
 ```
 Open <http://localhost:5173>
-
-
