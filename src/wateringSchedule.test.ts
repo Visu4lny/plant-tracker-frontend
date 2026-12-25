@@ -27,14 +27,14 @@ describe('daysUntilDue', () => {
     [june(1, 0, 0), june(8, 23, 59)],
     [june(1, 23, 59), june(8, 0, 0)]
   ])('is 0 on 8 June for an interval of 7 and a watering on 1 June, whatever the time', (watered, now) => {
-    expect(daysUntilDue(plant('Aloe', 7, watered), now)).toBe(0);
+    expect(daysUntilDue(plant('Aloe', 7, watered), undefined, now)).toBe(0);
   });
 
   it('counts the days before and after the due date', () => {
     const aloe = plant('Aloe', 7, june(1));
 
-    expect(daysUntilDue(aloe, june(7, 23, 59))).toBe(1);
-    expect(daysUntilDue(aloe, june(9, 0, 0))).toBe(-1);
+    expect(daysUntilDue(aloe, undefined, june(7, 23, 59))).toBe(1);
+    expect(daysUntilDue(aloe, undefined, june(9, 0, 0))).toBe(-1);
   });
 
   it('uses the calendar day of the device, not of UTC', () => {
@@ -42,9 +42,19 @@ describe('daysUntilDue', () => {
     const aloe = plant('Aloe', 7, new Date('2026-06-01T22:30:00Z'));
     const now = new Date('2026-06-08T12:00:00Z');
 
-    expect(daysUntilDue(aloe, now)).toBe(1);
+    expect(daysUntilDue(aloe, undefined, now)).toBe(1);
     setTimeZone('America/New_York');
-    expect(daysUntilDue(aloe, now)).toBe(0);
+    expect(daysUntilDue(aloe, undefined, now)).toBe(0);
+  });
+
+  it.each([
+    ['Europe/Warsaw', 1],
+    ['America/New_York', 0]
+  ])('uses the calendar day of %s instead when it is given', (timeZone, days) => {
+    setTimeZone('Asia/Tokyo');
+    const aloe = plant('Aloe', 7, new Date('2026-06-01T22:30:00Z'));
+
+    expect(daysUntilDue(aloe, timeZone, new Date('2026-06-08T12:00:00Z'))).toBe(days);
   });
 
   it.each([
@@ -52,21 +62,21 @@ describe('daysUntilDue', () => {
     ['autumn', new Date(2026, 9, 24, 0, 30), new Date(2026, 9, 26, 23, 30)]
   ])('is right across the clock change in %s', (_season, watered, now) => {
     expect(watered.getTimezoneOffset()).not.toBe(now.getTimezoneOffset());
-    expect(daysUntilDue(plant('Aloe', 2, watered), now)).toBe(0);
+    expect(daysUntilDue(plant('Aloe', 2, watered), undefined, now)).toBe(0);
   });
 
   it('is 0 for a plant that was never watered', () => {
-    expect(daysUntilDue(plant('Aloe', 7, null), june(1))).toBe(0);
+    expect(daysUntilDue(plant('Aloe', 7, null), undefined, june(1))).toBe(0);
   });
 
   it('is null without an interval', () => {
-    expect(daysUntilDue(plant('Aloe', null, june(1)), june(30))).toBeNull();
+    expect(daysUntilDue(plant('Aloe', null, june(1)), undefined, june(30))).toBeNull();
   });
 });
 
 describe('groupByDue', () => {
   const names = (plants: Plant[], now: Date) =>
-    groupByDue(plants, now).map(group => [group.title, ...group.plants.map(p => p.name)]);
+    groupByDue(plants, () => undefined, now).map(group => [group.title, ...group.plants.map(p => p.name)]);
 
   it('puts the most urgent plants first', () => {
     const plants = [

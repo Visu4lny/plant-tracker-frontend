@@ -10,6 +10,7 @@ interface PlantDetailsProps {
   plant: Plant;
   households: Household[];
   householdName?: string;
+  timeZone?: string;
   onChange: () => void;
   onDelete: () => void;
   onWateringDelete: (wateringId: string) => void;
@@ -17,7 +18,7 @@ interface PlantDetailsProps {
 
 /** Shows a plant with its less frequent actions, each of which opens in place. */
 export const PlantDetails = ({
-  plant, households, householdName, onChange, onDelete, onWateringDelete
+  plant, households, householdName, timeZone, onChange, onDelete, onWateringDelete
 }: PlantDetailsProps) => {
   const [view, setView] = useState<'overview' | 'history' | 'schedule' | 'rename'>('overview');
 
@@ -28,7 +29,7 @@ export const PlantDetails = ({
 
   if (view !== 'overview') return (
     <>
-      {view === 'history' && <WateringHistory plant={plant} onDelete={onWateringDelete} />}
+      {view === 'history' && <WateringHistory plant={plant} timeZone={timeZone} onDelete={onWateringDelete} />}
       {view === 'schedule' && <WateringIntervalForm plant={plant} onSuccess={handleSaved} />}
       {view === 'rename' && <PlantForm plant={plant} households={households} onSuccess={handleSaved} />}
       <button className="details-back" onClick={() => setView('overview')}>Back</button>
@@ -38,7 +39,7 @@ export const PlantDetails = ({
   return (
     <>
       <h2>{plant.name}</h2>
-      <PlantStatus plant={plant} householdName={householdName} />
+      <PlantStatus plant={plant} householdName={householdName} timeZone={timeZone} />
       <div className="details-toolbar">
         <button onClick={() => setView('history')}>History</button>
         <button onClick={() => setView('schedule')}>Schedule</button>

@@ -31,10 +31,16 @@ export type HouseholdMember = {
     self: boolean; // Whether this is the logged-in user
 }
 
+export type Reminder = {
+    time: string; // For example "09:00"
+    timeZone: string; // IANA name
+}
+
 export type Household = {
     id: string; // UUID
     name: string;
     members: HouseholdMember[];
+    reminder: Reminder | null; // Null without reminders
 }
 
 export type Invite = {

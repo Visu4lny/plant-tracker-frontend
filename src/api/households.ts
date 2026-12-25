@@ -1,4 +1,4 @@
-import type { Household, Invite } from "../types";
+import type { Household, Invite, Reminder } from "../types";
 import api from "./client";
 
 export const householdsApi = {
@@ -10,6 +10,9 @@ export const householdsApi = {
 
   rename: (id: string, name: string): Promise<Household> =>
     api.patch<Household>(`/households/${id}/name`, { name }) as unknown as Promise<Household>,
+
+  setReminder: (id: string, reminder: Reminder | null): Promise<Household> =>
+    api.patch<Household>(`/households/${id}/reminder`, reminder ?? { time: null, timeZone: null }) as unknown as Promise<Household>,
 
   createInvite: (id: string): Promise<Invite> =>
     api.post<Invite>(`/households/${id}/invites`) as unknown as Promise<Invite>,
