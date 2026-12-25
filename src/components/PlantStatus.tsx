@@ -1,6 +1,6 @@
 import type { Plant } from "../types";
 import { formatWatering } from "../formatWatering";
-import { daysUntilDue, formatDue } from "../wateringSchedule";
+import { daysUntilDue, formatDue, groupOf } from "../wateringSchedule";
 import "./PlantStatus.css";
 
 interface PlantStatusProps {
@@ -8,15 +8,26 @@ interface PlantStatusProps {
   householdName?: string;
 }
 
-/** Where the plant is, when it is due, and who last watered it. */
+const DUE_STYLES = {
+  'Overdue': 'plant-due-overdue',
+  'Due today': 'plant-due-today',
+  'Upcoming': 'plant-due-upcoming',
+  'No schedule': 'plant-due-unscheduled'
+};
+
+/** When the plant is due, where it is, and who last watered it. */
 export const PlantStatus = ({ plant, householdName }: PlantStatusProps) => {
   const daysLeft = daysUntilDue(plant);
 
   return (
     <>
-      {householdName && <p>{householdName}</p>}
-      {daysLeft !== null && <p className={daysLeft < 0 ? 'overdue' : undefined}>{formatDue(daysLeft)}</p>}
       <p>
+        <span className={`plant-due ${DUE_STYLES[groupOf(daysLeft)]}`}>
+          {daysLeft === null ? 'No schedule' : formatDue(daysLeft)}
+        </span>
+      </p>
+      {householdName && <p className="plant-status-detail">{householdName}</p>}
+      <p className="plant-status-detail">
         {plant.lastWateredAt
           ? `Last watered: ${formatWatering(plant.lastWateredAt, plant.lastWateredBy)}`
           : 'Never watered'}

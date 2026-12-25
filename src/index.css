@@ -1,10 +1,18 @@
 :root {
+  --text: #1f2d24;
+  --text-muted: #55635a;
+  --accent: #2e7d32;
+  --accent-soft: #e3f2e4;
+  --accent-soft-text: #1b5e20;
+  --danger: #b00020;
+  --danger-soft: #fdecee;
+
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
   color-scheme: light;
-  color: #213547;
+  color: var(--text);
   background-color: #fafafa;
 
   font-synthesis: none;
@@ -45,7 +53,7 @@ a {
   align-items: center;
   min-height: 44px;
   font-weight: 500;
-  color: #535bf2;
+  color: var(--accent);
   text-decoration: none;
 }
 
@@ -86,8 +94,8 @@ button {
   padding: 0.5em 1em;
   font: inherit;
   font-weight: 500;
-  background-color: #e9eafe;
-  color: #3a41c9;
+  background-color: var(--accent-soft);
+  color: var(--accent-soft-text);
   border: none;
   border-radius: 10px;
   cursor: pointer;
@@ -112,15 +120,15 @@ form button {
 }
 
 .button-primary {
-  background-color: #535bf2;
+  background-color: var(--accent);
   color: #fff;
 }
 
 .button-danger {
-  background-color: #fdecee;
-  color: #b00020;
+  background-color: var(--danger-soft);
+  color: var(--danger);
 }
 
 .error {
-  color: #b00020;
+  color: var(--danger);
 }
