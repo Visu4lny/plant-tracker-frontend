@@ -1,0 +1,11 @@
+.shelf-page {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+@media (max-width: 599px) {
+  .shelf-page h1 {
+    max-width: 16rem;
+  }
+}

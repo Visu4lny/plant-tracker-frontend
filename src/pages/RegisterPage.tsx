@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { RegisterCredentials } from "../types";
 import { useForm } from "react-hook-form";
-import "./AuthPage.css";
+import { AuthPage } from "../components/AuthPage";
 import { authApi } from "../api";
 import { inviteCode, pathAfterLogin } from "../inviteCode";
 import { Link, useNavigate } from "react-router-dom";
@@ -45,12 +45,13 @@ export const RegisterPage = () => {
   };
   
   return (
-    <div className="auth-page">
-      <h2>Register Form</h2>
+    <AuthPage>
+      <h1>Create an account</h1>
       {inviteCode.get() && <p>Register to join the household</p>}
       <form onSubmit={handleSubmit(onSubmit)}>
-        <span className="input-name">Email:</span>
+        <label className="input-name" htmlFor="email">Email:</label>
         <input
+          id="email"
           type="email"
           placeholder="email@example.com"
           {...register('email', { 
@@ -59,8 +60,9 @@ export const RegisterPage = () => {
           })} />
         {errors.email && <span className="error">{errors.email.message}</span>}
 
-        <span className="input-name">Username:</span>
+        <label className="input-name" htmlFor="username">Username:</label>
         <input
+          id="username"
           {...register('username', {
             validate: (value) => {
               const { length } = value.trim();
@@ -69,8 +71,9 @@ export const RegisterPage = () => {
           })} />
         {errors.username && <span className="error">{errors.username.message}</span>}
 
-        <span className="input-name">Password:</span>
-        <input 
+        <label className="input-name" htmlFor="password">Password:</label>
+        <input
+          id="password"
           type="password"
           {...register('password', { 
           required: 'Password is required',
@@ -83,8 +86,9 @@ export const RegisterPage = () => {
           })} />
         {errors.password && <span className="error">{errors.password.message}</span>}
 
-        <span className="input-name">Confirm password:</span>
+        <label className="input-name" htmlFor="confirmedPassword">Confirm password:</label>
         <input
+          id="confirmedPassword"
           type="password"
           {...register('confirmedPassword', { 
             required: 'Confirmation password is required',
@@ -92,12 +96,12 @@ export const RegisterPage = () => {
           })} />
         {errors.confirmedPassword && <span className="error">{errors.confirmedPassword.message}</span>}
 
-        <button type="submit" disabled={loading}>
+        <button type="submit" className="button-primary" disabled={loading}>
           {loading ? 'Registering...' : 'Register'}
         </button>
         {error && <div className="error">{error}</div>}
       </form>
       <p>Already have an account? <Link to="/login">Log in</Link></p>
-    </div>
+    </AuthPage>
   )
 }

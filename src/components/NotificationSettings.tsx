@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useFreshData } from "../hooks/useFreshData";
 import { loadPush, turnOffPush, turnOnPush } from "../push";
-import "./NotificationSettings.css";
 
 /** Turns the reminders on or off for this device. Shows nothing if the server doesn't send any. */
 export const NotificationSettings = () => {
@@ -29,7 +28,7 @@ export const NotificationSettings = () => {
   if (push?.status === 'unavailable') return null;
 
   return (
-    <section className="notification-settings">
+    <section className="card">
       <h2>Notifications on this device</h2>
       {push?.status === 'unsupported' && <p>
         This browser can't show notifications. On an iPhone or iPad, tap Share, then Add to Home Screen. Open

@@ -13,5 +13,7 @@ self.addEventListener('notificationclick', (event) => {
 const openDashboard = async () => {
   const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   const dashboard = windows.find(({ url }) => new URL(url).pathname === '/dashboard');
-  return dashboard ? dashboard.focus() : self.clients.openWindow('/dashboard');
+  // From another page of the app, the shelf is one tap away
+  const open = dashboard ?? windows[0];
+  return open ? open.focus() : self.clients.openWindow('/dashboard');
 };

@@ -39,5 +39,5 @@ export const useFreshData = <T>(load: () => Promise<T>) => {
     };
   }, []);
 
-  return { data, loading, error, setError, reload };
+  return { data, setData, loading, error, setError, reload };
 }

@@ -63,7 +63,7 @@ export const HouseholdCard = ({ household, onRename, onEditReminder, onChange }:
   }
 
   return (
-    <section className="household-container">
+    <section className="card">
       <h2>{household.name}</h2>
       <ul className="household-members">
         {household.members.map(m =>

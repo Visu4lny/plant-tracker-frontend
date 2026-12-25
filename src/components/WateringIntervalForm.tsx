@@ -41,7 +41,7 @@ export const WateringIntervalForm = ({ plant, onSuccess }: WateringIntervalFormP
       <form onSubmit={handleSubmit(onSubmit)}>
         <WateringIntervalInput {...register('wateringIntervalDays', { setValueAs: parseInterval })} />
 
-        <button type="submit" disabled={loading}>
+        <button type="submit" className="button-primary" disabled={loading}>
           {loading ? 'Saving...' : 'Save'}
         </button>
         {error && <div className="error">{error}</div>}

@@ -1,0 +1,41 @@
+/* The height comes from where the picture stands. It is as wide as its height allows */
+.picture {
+  display: block;
+  height: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: visible;
+  --thirst: 0;
+}
+
+.picture[data-thirst="today"] {
+  --thirst: 0.35;
+}
+
+.picture[data-thirst="overdue"] {
+  --thirst: 1;
+}
+
+.leaf {
+  transform: rotate(calc(var(--angle) + var(--sag) * var(--thirst))) scale(calc(1 - 0.14 * var(--thirst)));
+  transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/* A photo can't droop, so its frame tips over and its colors fade */
+.photo-frame {
+  background: #fff;
+  border: 5px solid #fff;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px #b9cdb6, 0 5px 12px rgb(20 50 30 / 22%);
+  overflow: hidden;
+  transform: rotate(calc(-5deg * var(--thirst)));
+  transform-origin: 0 100%;
+  filter: saturate(calc(1 - 0.4 * var(--thirst)));
+  transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1), filter 0.6s;
+}
+
+.photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
