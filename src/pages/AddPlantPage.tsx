@@ -56,7 +56,7 @@ export const AddPlantPage = () => {
   });
 
   return (
-    <main className="page">
+    <main className="page page-with-save">
       <h1>Add a plant</h1>
       <form id="add-plant" onSubmit={onSubmit}>
         <label className="input-name" htmlFor="plant-name">Plant name:</label>

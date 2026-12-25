@@ -37,7 +37,7 @@ export const ChangePicturePage = ({ plant }: { plant: Plant }) => {
   }
 
   return (
-    <main className="page">
+    <main className="page page-with-save">
       <button className="button-back" onClick={() => goBack(plantPath)}><Icon name="back" />Back</button>
       <h1>Picture of {plant.name}</h1>
       <PictureChooser choice={picture} current={<PlantPicture plant={plant} />} onChoose={setPicture} />

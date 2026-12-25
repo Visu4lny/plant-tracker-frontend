@@ -12,6 +12,12 @@
   overflow: hidden;
 }
 
+/* On pages that end with a save button, the bar comes after it. A floating one could cover the button while the
+   keyboard of a phone is open */
+.page-with-save ~ .navigation {
+  position: static;
+}
+
 .navigation a {
   display: flex;
   flex-direction: column;
