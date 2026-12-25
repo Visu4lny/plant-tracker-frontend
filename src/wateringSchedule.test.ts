@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Plant } from "./types";
-import { daysUntilDue, formatDue, groupByDue, parseInterval } from "./wateringSchedule";
+import { arrange, daysUntilDue, formatDue, keepPlaces, parseInterval, thirstOf, type Shelves } from "./wateringSchedule";
 
 const setTimeZone = (zone: string) => vi.stubEnv('TZ', zone);
 
@@ -16,7 +16,9 @@ const plant = (name: string, wateringIntervalDays: number | null, lastWatered: D
   lastWateredAt: lastWatered && lastWatered.toISOString(),
   lastWateredBy: null,
   wateringIntervalDays,
-  householdId: 'home'
+  householdId: 'home',
+  illustration: null,
+  photoId: null
 });
 
 // Months count from 0, so 5 is June. Dates without a zone are in the time zone of the device
@@ -74,9 +76,10 @@ describe('daysUntilDue', () => {
   });
 });
 
-describe('groupByDue', () => {
-  const names = (plants: Plant[], now: Date) =>
-    groupByDue(plants, () => undefined, now).map(group => [group.title, ...group.plants.map(p => p.name)]);
+const names = ({ thirsty, others }: Shelves) => [thirsty.map(p => p.name), others.map(p => p.name)];
+
+describe('arrange', () => {
+  const arrangedNames = (plants: Plant[], now: Date) => names(arrange(plants, () => undefined, now));
 
   it('puts the most urgent plants first', () => {
     const plants = [
@@ -90,28 +93,57 @@ describe('groupByDue', () => {
       plant('Monstera', null, null)
     ];
 
-    expect(names(plants, june(15))).toEqual([
-      ['Overdue', 'Dracaena', 'Cactus'],
-      ['Due today', 'Fern', 'Lily'],
-      ['Upcoming', 'Ivy', 'Basil'],
-      ['No schedule', 'Aloe', 'Monstera']
+    expect(arrangedNames(plants, june(15))).toEqual([
+      ['Dracaena', 'Cactus', 'Fern', 'Lily'],
+      ['Ivy', 'Basil', 'Aloe', 'Monstera']
     ]);
   });
 
   it('moves a plant when it is watered, and when its interval is removed', () => {
-    expect(names([plant('Aloe', 7, june(1))], june(10))).toEqual([['Overdue', 'Aloe']]);
-    expect(names([plant('Aloe', 7, june(10))], june(10))).toEqual([['Upcoming', 'Aloe']]);
-    expect(names([plant('Aloe', null, june(1))], june(10))).toEqual([['No schedule', 'Aloe']]);
+    expect(arrangedNames([plant('Aloe', 7, june(1))], june(10))).toEqual([['Aloe'], []]);
+    expect(arrangedNames([plant('Aloe', 7, june(10))], june(10))).toEqual([[], ['Aloe']]);
+    expect(arrangedNames([plant('Aloe', null, june(1))], june(10))).toEqual([[], ['Aloe']]);
+  });
+});
+
+describe('keepPlaces', () => {
+  const aloe = plant('Aloe', 7, june(1));
+  const basil = plant('Basil', 7, june(2));
+  const cactus = plant('Cactus', null, null);
+
+  it('keeps a watered plant in its place, with its new data', () => {
+    const wateredAloe = plant('Aloe', 7, june(10));
+    const kept = keepPlaces({ thirsty: [aloe, basil], others: [cactus] }, { thirsty: [basil], others: [wateredAloe, cactus] });
+
+    expect(names(kept)).toEqual([['Aloe', 'Basil'], ['Cactus']]);
+    expect(kept.thirsty[0]).toBe(wateredAloe);
+  });
+
+  it('drops deleted plants and puts new ones at the end', () => {
+    const fern = plant('Fern', 1, june(1));
+    const kept = keepPlaces({ thirsty: [aloe, basil], others: [] }, { thirsty: [fern, basil], others: [cactus] });
+
+    expect(names(kept)).toEqual([['Basil', 'Fern'], ['Cactus']]);
   });
 });
 
 it.each([
-  [-3, 'Overdue by 3 days'],
-  [-1, 'Overdue by 1 day'],
+  [null, 'none'],
+  [1, 'none'],
+  [0, 'today'],
+  [-1, 'overdue']
+])('thirstOf(%s) is "%s"', (days, thirst) => {
+  expect(thirstOf(days)).toBe(thirst);
+});
+
+it.each([
+  [-3, '3 days late'],
+  [-1, '1 day late'],
   [0, 'Due today'],
   [1, 'Due in 1 day'],
-  [5, 'Due in 5 days']
-])('formatDue(%i) is "%s"', (days, text) => {
+  [5, 'Due in 5 days'],
+  [null, 'No schedule']
+])('formatDue(%s) is "%s"', (days, text) => {
   expect(formatDue(days)).toBe(text);
 });
 

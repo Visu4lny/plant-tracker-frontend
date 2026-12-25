@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import "./AuthPage.css";
+import { AuthPage } from "../components/AuthPage";
 import { useState } from "react";
 import type { LoginCredentials } from "../types";
 import { authApi } from "../api";
@@ -41,13 +41,14 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="auth-page">
-      <h2>Login Form</h2>
+    <AuthPage>
+      <h1>Log in</h1>
       {searchParams.has('expired') && <p>Please log in again</p>}
       {inviteCode.get() && <p>Log in or register to join the household</p>}
       <form onSubmit={handleSubmit(onSubmit)}>
-        <span className="input-name">Email:</span>
+        <label className="input-name" htmlFor="email">Email:</label>
         <input
+          id="email"
           type="email"
           placeholder="email@example.com"
           {...register('email', { 
@@ -55,20 +56,21 @@ export const LoginPage = () => {
           })} />
         {errors.email && <span className="error">{errors.email.message}</span>}
 
-        <span className="input-name">Password:</span>
-        <input 
+        <label className="input-name" htmlFor="password">Password:</label>
+        <input
+          id="password"
           type="password"
           {...register('password', {
             required: 'Password is required'
           })} />
         {errors.password && <span className="error">{errors.password.message}</span>}
 
-        <button type="submit" disabled={loading}>
+        <button type="submit" className="button-primary" disabled={loading}>
           {loading ? 'Logging in' : 'Log in'}
         </button>
         {error && <div className="error">{error}</div>}
       </form>
       <p>No account yet? <Link to="/register">Register</Link></p>
-    </div>
+    </AuthPage>
   )
 }

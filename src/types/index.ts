@@ -5,6 +5,8 @@ export type Plant =  {
     lastWateredBy: string | null; // Null if never watered or unknown
     wateringIntervalDays: number | null; // Null without a schedule
     householdId: string;
+    illustration: string | null; // Key of a drawing, or null without a choice
+    photoId: string | null; // Null without a photo. Changes with every new one
 }
 
 export type Watering = {
@@ -22,6 +24,7 @@ export type PlantInput = {
     name: string;
     householdId: string;
     wateringIntervalDays: number | null;
+    illustration: string | null;
 }
 
 export type HouseholdMember = {

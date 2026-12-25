@@ -49,7 +49,7 @@ export const ReminderForm = ({ household, onSuccess }: ReminderFormProps) => {
           {timeZones.map(zone => <option key={zone} value={zone}>{zone}</option>)}
         </select>
 
-        <button type="submit" disabled={loading}>
+        <button type="submit" className="button-primary" disabled={loading}>
           {loading ? 'Saving...' : 'Save'}
         </button>
         {household.reminder &&

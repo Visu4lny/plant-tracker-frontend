@@ -1,0 +1,68 @@
+.picture-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.picture-preview .picture {
+  position: relative;
+  z-index: 1;
+  height: 9rem;
+}
+
+.picture-preview .board {
+  align-self: stretch;
+}
+
+.picture-files {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 1.5rem 0 0.75rem;
+}
+
+/* The file input is invisible but covers its label, so that it keeps working with a keyboard */
+.picture-files label {
+  position: relative;
+}
+
+.picture-files label:focus-within {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.picture-files input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.illustrations {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.illustrations button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.5rem 0;
+  background: var(--wall);
+  color: var(--text);
+  font-size: 0.8125rem;
+}
+
+.illustrations button[aria-pressed="true"] {
+  background: #b7dbb3;
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+.illustrations .picture {
+  height: 4.5rem;
+}

@@ -1,4 +1,5 @@
 import "./JoinPage.css";
+import { AuthPage } from "../components/AuthPage";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { householdsApi } from "../api";
@@ -26,20 +27,20 @@ export const JoinPage = () => {
   if (hash) return null;
 
   if (joined) return (
-    <div className="JoinPage">
-      <h2>You joined "{joined.name}"</h2>
+    <AuthPage>
+      <h1>You joined "{joined.name}"</h1>
       <Link to="/dashboard">See the plants</Link>
-    </div>
+    </AuthPage>
   );
 
   const code = inviteCode.get();
 
   if (!code) return (
-    <div className="JoinPage">
-      <h2>This invite link is incomplete</h2>
+    <AuthPage>
+      <h1>This invite link is incomplete</h1>
       <p>Ask for a new one.</p>
       <Link to="/dashboard">My plants</Link>
-    </div>
+    </AuthPage>
   );
 
   if (!localStorage.getItem('authToken')) return <Navigate to="/login" replace />;
@@ -63,14 +64,14 @@ export const JoinPage = () => {
   }
 
   return (
-    <div className="JoinPage">
-      <h2>Join a household?</h2>
+    <AuthPage>
+      <h1>Join a household?</h1>
       <p>You will see and care for its plants together with its members. Your own plants stay where they are.</p>
       <div className="join-toolbar">
         <button className="button-primary" onClick={join} disabled={loading}>{loading ? 'Joining...' : 'Join'}</button>
         <button onClick={cancel}>Not now</button>
       </div>
       {error && <p className="error">{error}</p>}
-    </div>
+    </AuthPage>
   )
 }

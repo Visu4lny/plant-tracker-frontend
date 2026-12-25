@@ -14,13 +14,8 @@ interface WateringHistoryProps {
 export const WateringHistory = ({ plant, timeZone, onDelete }: WateringHistoryProps) => {
   const [page, setPage] = useState(0);
 
-  return (
-    <div>
-      <h2>Waterings of {plant.name}</h2>
-      {/* The key loads the new page when the page changes */}
-      <HistoryPage key={page} plantId={plant.id} timeZone={timeZone} page={page} onPageChange={setPage} onDelete={onDelete} />
-    </div>
-  )
+  // The key loads the new page when the page changes
+  return <HistoryPage key={page} plantId={plant.id} timeZone={timeZone} page={page} onPageChange={setPage} onDelete={onDelete} />;
 }
 
 interface HistoryPageProps {

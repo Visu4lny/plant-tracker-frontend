@@ -1,0 +1,14 @@
+.auth-page {
+  width: 100%;
+  max-width: 26rem;
+  margin: auto;
+}
+
+.auth-page > .picture {
+  height: 8rem;
+  margin: 0 auto;
+}
+
+.auth-page > .board {
+  margin-bottom: 1.5rem;
+}

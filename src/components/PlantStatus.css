@@ -1,32 +1,18 @@
 .plant-due {
-  display: inline-block;
-  padding: 0.125rem 0.75rem;
+  padding: 0.125rem 0.6rem;
   border-radius: 999px;
   font-size: 0.875rem;
   font-weight: 600;
+  background: var(--wall);
+  color: var(--accent-dark);
 }
 
-.plant-due-overdue {
-  background-color: var(--danger-soft);
-  color: var(--danger);
+.plant-due[data-thirst="overdue"] {
+  background: var(--danger);
+  color: #fff;
 }
 
-.plant-due-today {
-  background-color: #fff0d1;
-  color: #7a4a00;
-}
-
-.plant-due-upcoming {
-  background-color: var(--accent-soft);
-  color: var(--accent-soft-text);
-}
-
-.plant-due-unscheduled {
-  background-color: #ececec;
-  color: #4a4a4a;
-}
-
-.plant-status-detail {
-  font-size: 0.875rem;
-  color: var(--text-muted);
+.plant-due[data-thirst="today"] {
+  background: #ffd67e;
+  color: #4f3200;
 }

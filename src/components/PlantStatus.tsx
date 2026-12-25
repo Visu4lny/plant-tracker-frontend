@@ -1,38 +1,20 @@
+import { usePlants } from "../hooks/usePlants";
 import type { Plant } from "../types";
-import { formatWatering } from "../formatWatering";
-import { daysUntilDue, formatDue, groupOf } from "../wateringSchedule";
+import { daysUntilDue, formatDue, thirstOf } from "../wateringSchedule";
 import "./PlantStatus.css";
 
-interface PlantStatusProps {
-  plant: Plant;
-  householdName?: string;
-  timeZone?: string;
-}
+/** What the last action on the plant ran into, or else when the plant is due. */
+export const PlantStatus = ({ plant }: { plant: Plant }) => {
+  const { care, timeZone } = usePlants();
+  const failure = care.failure(plant);
+  const daysLeft = daysUntilDue(plant, timeZone(plant));
 
-const DUE_STYLES = {
-  'Overdue': 'plant-due-overdue',
-  'Due today': 'plant-due-today',
-  'Upcoming': 'plant-due-upcoming',
-  'No schedule': 'plant-due-unscheduled'
-};
-
-/** When the plant is due, where it is, and who last watered it. */
-export const PlantStatus = ({ plant, householdName, timeZone }: PlantStatusProps) => {
-  const daysLeft = daysUntilDue(plant, timeZone);
-
-  return (
+  if (failure) return (
     <>
-      <p>
-        <span className={`plant-due ${DUE_STYLES[groupOf(daysLeft)]}`}>
-          {daysLeft === null ? 'No schedule' : formatDue(daysLeft)}
-        </span>
-      </p>
-      {householdName && <p className="plant-status-detail">{householdName}</p>}
-      <p className="plant-status-detail">
-        {plant.lastWateredAt
-          ? `Last watered: ${formatWatering(plant.lastWateredAt, plant.lastWateredBy, timeZone)}`
-          : 'Never watered'}
-      </p>
+      <span className="error" role="alert">{failure}</span>
+      <button onClick={() => care.setFailure(plant.id, '')}>Dismiss</button>
     </>
   );
+  if (care.isWatered(plant)) return <span className="plant-due">Watered</span>;
+  return <span className="plant-due" data-thirst={thirstOf(daysLeft)}>{formatDue(daysLeft)}</span>;
 }

@@ -81,7 +81,7 @@ export const MovePlantsForm = ({ plants, households, onSuccess }: MovePlantsForm
           Not in "{target.name}", so they will no longer see these plants: {losingAccess.map(m => m.name).join(', ')}
         </p>}
 
-        <button type="submit" disabled={loading || !target || plantIds.length === 0}>
+        <button type="submit" className="button-primary" disabled={loading || !target || plantIds.length === 0}>
           {loading ? 'Moving...' : 'Move'}
         </button>
         {error && <div className="error">{error}</div>}

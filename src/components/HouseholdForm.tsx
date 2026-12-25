@@ -59,7 +59,7 @@ export const HouseholdForm = ({ household, onSuccess }: HouseholdFormProps) => {
         />
         {errors.name && <span className="error">{errors.name.message}</span>}
 
-        <button type="submit" disabled={loading}>
+        <button type="submit" className="button-primary" disabled={loading}>
           {loading ? 'Saving...' : 'Save'}
         </button>
         {error && <div className="error">{error}</div>}
