@@ -6,6 +6,7 @@ import "./PlantStatus.css";
 interface PlantStatusProps {
   plant: Plant;
   householdName?: string;
+  timeZone?: string;
 }
 
 const DUE_STYLES = {
@@ -16,8 +17,8 @@ const DUE_STYLES = {
 };
 
 /** When the plant is due, where it is, and who last watered it. */
-export const PlantStatus = ({ plant, householdName }: PlantStatusProps) => {
-  const daysLeft = daysUntilDue(plant);
+export const PlantStatus = ({ plant, householdName, timeZone }: PlantStatusProps) => {
+  const daysLeft = daysUntilDue(plant, timeZone);
 
   return (
     <>
@@ -29,7 +30,7 @@ export const PlantStatus = ({ plant, householdName }: PlantStatusProps) => {
       {householdName && <p className="plant-status-detail">{householdName}</p>}
       <p className="plant-status-detail">
         {plant.lastWateredAt
-          ? `Last watered: ${formatWatering(plant.lastWateredAt, plant.lastWateredBy)}`
+          ? `Last watered: ${formatWatering(plant.lastWateredAt, plant.lastWateredBy, timeZone)}`
           : 'Never watered'}
       </p>
     </>

@@ -6,11 +6,12 @@ import "./PlantCard.css"
 interface PlantCardProps {
   plant: Plant;
   householdName?: string;
+  timeZone?: string;
   onWater: () => Promise<void>;
   onDetails: () => void;
 }
 
-export const PlantCard = ({ plant, householdName, onWater, onDetails }: PlantCardProps) => {
+export const PlantCard = ({ plant, householdName, timeZone, onWater, onDetails }: PlantCardProps) => {
   const [watering, setWatering] = useState(false);
 
   const water = async () => {
@@ -23,7 +24,7 @@ export const PlantCard = ({ plant, householdName, onWater, onDetails }: PlantCar
     <li className="plant-container">
       <div>
         <h3>{plant.name}</h3>
-        <PlantStatus plant={plant} householdName={householdName} />
+        <PlantStatus plant={plant} householdName={householdName} timeZone={timeZone} />
       </div>
       <div className="plant-toolbar">
         <button className="button-primary" onClick={water} disabled={watering}>

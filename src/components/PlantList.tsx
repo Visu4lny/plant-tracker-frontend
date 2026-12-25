@@ -6,13 +6,14 @@ import { PlantCard } from "./PlantCard";
 interface PlantListProps {
   plants: Plant[];
   householdName: (plant: Plant) => string | undefined;
+  timeZone: (plant: Plant) => string | undefined;
   onWater: (plant: Plant) => Promise<void>;
   onDetails: (plant: Plant) => void;
 }
 
-export const PlantList = ({ plants, householdName, onWater, onDetails }: PlantListProps) => (
+export const PlantList = ({ plants, householdName, timeZone, onWater, onDetails }: PlantListProps) => (
   <div className="plantList-container">
-    {groupByDue(plants).map(group =>
+    {groupByDue(plants, timeZone).map(group =>
       <section key={group.title}>
         <h2>{group.title}</h2>
         <ul>
@@ -21,6 +22,7 @@ export const PlantList = ({ plants, householdName, onWater, onDetails }: PlantLi
               key={p.id}
               plant={p}
               householdName={householdName(p)}
+              timeZone={timeZone(p)}
               onWater={() => onWater(p)}
               onDetails={() => onDetails(p)}
             />)}

@@ -6,23 +6,27 @@ import { householdsApi } from "../api";
 import { HouseholdCard } from "../components/HouseholdCard";
 import { HouseholdForm } from "../components/HouseholdForm";
 import { Modal } from "../components/Modal";
+import { NotificationSettings } from "../components/NotificationSettings";
+import { ReminderForm } from "../components/ReminderForm";
 import { useFreshData } from "../hooks/useFreshData";
 
 export const HouseholdsPage = () => {
 
   const { data: households = [], loading, error, reload } = useFreshData(householdsApi.getAll);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isNameOpen, setIsNameOpen] = useState(false);
   const [householdToRename, setHouseholdToRename] = useState<Household>();
+  const [householdToRemind, setHouseholdToRemind] = useState<Household>();
 
   const openHouseholdForm = (household?: Household) => {
     setHouseholdToRename(household);
-    setIsModalOpen(true);
+    setIsNameOpen(true);
   }
 
   const handleSuccess = () => {
     reload();
-    setIsModalOpen(false);
+    setIsNameOpen(false);
+    setHouseholdToRemind(undefined);
   }
 
   return (
@@ -46,15 +50,23 @@ export const HouseholdsPage = () => {
               key={h.id}
               household={h}
               onRename={() => openHouseholdForm(h)}
+              onEditReminder={() => setHouseholdToRemind(h)}
               onChange={reload}
             />)}
         </div>
+        <NotificationSettings />
       </main>
       <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        isOpen={isNameOpen}
+        onClose={() => setIsNameOpen(false)}
       >
         <HouseholdForm household={householdToRename} onSuccess={handleSuccess} />
+      </Modal>
+      <Modal
+        isOpen={!!householdToRemind}
+        onClose={() => setHouseholdToRemind(undefined)}
+      >
+        {householdToRemind && <ReminderForm household={householdToRemind} onSuccess={handleSuccess} />}
       </Modal>
     </div>
   )

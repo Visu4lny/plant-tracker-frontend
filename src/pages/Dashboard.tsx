@@ -2,7 +2,7 @@ import "./Dashboard.css";
 import { Link, useNavigate } from "react-router-dom";
 import { PlantList } from "../components/PlantList";
 import type { Plant } from "../types";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { householdsApi, plantsApi, wateringsApi } from "../api";
 import { Modal } from "../components/Modal";
 import { MovePlantsForm } from "../components/MovePlantsForm";
@@ -11,6 +11,8 @@ import { PlantForm } from "../components/PlantForm";
 import { UndoWatering } from "../components/UndoWatering";
 import { inviteCode } from "../inviteCode";
 import { useFreshData } from "../hooks/useFreshData";
+import { loadPush, turnOffPush } from "../push";
+import { timeZoneOf } from "../timeZone";
 
 const MIN_WATERING_MS = 1000;
 
@@ -18,7 +20,13 @@ export const DashboardPage = () => {
 
   const navigate = useNavigate();
 
-  const handleLogout = () => {
+  // Keeps the reminders of this device working. The page doesn't show a failure, because the next visit tries again
+  useEffect(() => {
+    loadPush().catch(console.warn);
+  }, []);
+
+  const handleLogout = async () => {
+    await turnOffPush().catch(console.warn);
     localStorage.removeItem('authToken');
     inviteCode.clear();
     navigate('/login');
@@ -39,9 +47,13 @@ export const DashboardPage = () => {
   // Looked up again, because the plant can be renamed or gone after a reload
   const detailsPlant = plants.find(p => p.id === detailsPlantId);
 
+  const householdOf = (plant: Plant) => households.find(h => h.id === plant.householdId);
+
   // With a single household, its name would only repeat itself on every plant
   const householdName = (plant: Plant) =>
-    households.length > 1 ? households.find(h => h.id === plant.householdId)?.name : undefined;
+    households.length > 1 ? householdOf(plant)?.name : undefined;
+
+  const timeZone = (plant: Plant) => timeZoneOf(householdOf(plant));
 
   const clearFailure = (plantId: string) =>
     setFailures(current => current.filter(f => f.plantId !== plantId));
@@ -128,6 +140,7 @@ export const DashboardPage = () => {
         {!loading && <PlantList
           plants={plants}
           householdName={householdName}
+          timeZone={timeZone}
           onWater={waterPlant}
           onDetails={(plant) => setDetailsPlantId(plant.id)}
         />}
@@ -152,6 +165,7 @@ export const DashboardPage = () => {
           plant={detailsPlant}
           households={households}
           householdName={householdName(detailsPlant)}
+          timeZone={timeZone(detailsPlant)}
           onChange={reload}
           onDelete={() => deletePlant(detailsPlant)}
           onWateringDelete={handleWateringDeleted}

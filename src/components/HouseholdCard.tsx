@@ -7,10 +7,11 @@ import "./HouseholdCard.css";
 interface HouseholdCardProps {
   household: Household;
   onRename: () => void;
+  onEditReminder: () => void;
   onChange: () => void; // The members changed
 }
 
-export const HouseholdCard = ({ household, onRename, onChange }: HouseholdCardProps) => {
+export const HouseholdCard = ({ household, onRename, onEditReminder, onChange }: HouseholdCardProps) => {
 
   const [invite, setInvite] = useState<Invite & { members: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -72,8 +73,15 @@ export const HouseholdCard = ({ household, onRename, onChange }: HouseholdCardPr
           </li>)}
       </ul>
 
+      <p>
+        {household.reminder
+          ? `Daily reminder at ${household.reminder.time} (${household.reminder.timeZone})`
+          : 'No daily reminder'}
+      </p>
+
       <div className="household-toolbar">
         <button onClick={createInvite} disabled={busy}>Create invite link</button>
+        <button onClick={onEditReminder}>Reminder</button>
         <button onClick={onRename}>Rename</button>
         <button onClick={leave} disabled={busy}>Leave</button>
       </div>
