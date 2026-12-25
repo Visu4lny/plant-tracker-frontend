@@ -25,9 +25,9 @@ export const UndoWatering = ({ plantName, onUndo, onExpire }: UndoWateringProps)
   }
 
   return (
-    <li>
+    <div className="notice">
       <span>Watered {plantName}</span>
       <button onClick={undo} disabled={undoing}>Undo</button>
-    </li>
+    </div>
   )
 }

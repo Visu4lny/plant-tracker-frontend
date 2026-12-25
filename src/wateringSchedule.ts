@@ -15,7 +15,7 @@ export const daysUntilDue = (plant: Plant, now = new Date()) => {
   return dayNumber(new Date(plant.lastWateredAt)) + plant.wateringIntervalDays - dayNumber(now);
 }
 
-const groupOf = (days: number | null): typeof GROUPS[number] => {
+export const groupOf = (days: number | null): typeof GROUPS[number] => {
   if (days === null) return 'No schedule';
   if (days < 0) return 'Overdue';
   return days === 0 ? 'Due today' : 'Upcoming';

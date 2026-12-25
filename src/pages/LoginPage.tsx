@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import "./LoginPage.css";
+import "./AuthPage.css";
 import { useState } from "react";
 import type { LoginCredentials } from "../types";
 import { authApi } from "../api";
@@ -41,7 +41,7 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="LoginPage">
+    <div className="auth-page">
       <h2>Login Form</h2>
       {searchParams.has('expired') && <p>Please log in again</p>}
       {inviteCode.get() && <p>Log in or register to join the household</p>}
@@ -63,7 +63,7 @@ export const LoginPage = () => {
           })} />
         {errors.password && <span className="error">{errors.password.message}</span>}
 
-        <button type="submit">
+        <button type="submit" disabled={loading}>
           {loading ? 'Logging in' : 'Log in'}
         </button>
         {error && <div className="error">{error}</div>}

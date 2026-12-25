@@ -4,7 +4,6 @@ import type { Household, Plant, PlantInput } from "../types";
 import { plantsApi } from "../api";
 import { parseInterval } from "../wateringSchedule";
 import { WateringIntervalInput } from "./WateringIntervalInput";
-import "./PlantForm.css";
 
 interface PlantFormProps {
   plant?: Plant; // The plant to rename, or nothing to add a new one
@@ -50,7 +49,7 @@ export const PlantForm = ({ plant, households, onSuccess }: PlantFormProps) => {
   }
 
   return (
-    <div className="plantForm-container">
+    <div>
       <h2>{plant ? 'Rename plant' : 'Add new plant'}</h2>
       <form onSubmit={handleSubmit(onSubmit)}>
         <span className="input-name">Plant name:</span>
@@ -76,7 +75,7 @@ export const PlantForm = ({ plant, households, onSuccess }: PlantFormProps) => {
 
         {!plant && <WateringIntervalInput {...register('wateringIntervalDays', { setValueAs: parseInterval })} />}
 
-        <button type="submit">
+        <button type="submit" disabled={loading}>
           {loading ? 'Saving...' : 'Save'}
         </button>
         {error && <div className="error">{error}</div>}

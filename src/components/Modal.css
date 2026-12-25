@@ -1,38 +1,33 @@
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   background-color: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 1rem;
   z-index: 1000;
 }
 
 .modal-content {
-  background: white;
-  padding: 2rem;
+  background: #fff;
+  padding: 1rem;
   border-radius: 8px;
-  position: relative;
-  min-width: 300px;
+  width: 100%;
   max-width: 500px;
-  width: 90%;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
+/* Stays in view when long content scrolls, and titles wrap around it */
 .modal-close {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  background: none;
-  border: none;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  float: right;
+  background: #fff;
   font-size: 1.5rem;
-  cursor: pointer;
-  padding: 0.25rem 0.5rem;
+  line-height: 1;
   color: #666;
-}
-
-.modal-close:hover {
-  color: #333;
 }

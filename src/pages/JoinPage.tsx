@@ -66,8 +66,10 @@ export const JoinPage = () => {
     <div className="JoinPage">
       <h2>Join a household?</h2>
       <p>You will see and care for its plants together with its members. Your own plants stay where they are.</p>
-      <button onClick={join} disabled={loading}>{loading ? 'Joining...' : 'Join'}</button>{' '}
-      <button onClick={cancel}>Not now</button>
+      <div className="join-toolbar">
+        <button className="button-primary" onClick={join} disabled={loading}>{loading ? 'Joining...' : 'Join'}</button>
+        <button onClick={cancel}>Not now</button>
+      </div>
       {error && <p className="error">{error}</p>}
     </div>
   )

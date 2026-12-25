@@ -1,63 +1,81 @@
 .dashboard-container {
-  min-height: 100vh;
-  background-color: #fafafa;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .dashboard-header {
-  display: flex;                                                                                                                                                
+  display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;                                                                                                                                          
-  padding: 1rem 2rem;                                                                                                                                           
-  background-color: #fff;
-  border-bottom: 1px solid #ddd; 
-  width: 100%;
-  max-width: 1200px;
+  align-items: center;
+  gap: 0 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #ddd;
 }
 
 .dashboard-nav {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 1rem;
+  margin-left: auto;
+}
+
+/* Looks like the link next to it */
+.dashboard-nav button {
+  padding: 0;
+  background: none;
+  color: var(--accent);
 }
 
 .toolbar {
   display: flex;
-  gap: 1rem;
-  justify-content: center;
-  padding: 1rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1rem 0;
+}
+
+.toolbar button {
+  flex: 1;
+}
+
+@media (min-width: 600px) {
+  .toolbar button {
+    flex: none;
+  }
 }
 
 main {
-  display: flex;
-  justify-content: center;
-  padding: 0.5rem;
+  flex: 1;
 }
 
-.error {
-  color: red;
+/* A solid bar along the bottom edge, so that no part of the list shows around it. Sticky instead of fixed,
+   so that the end of the list can be scrolled clear of it. The margins cancel the padding of #root */
+.notices {
+  position: sticky;
+  bottom: 0;
+  max-height: 11rem;
+  overflow-y: auto;
+  margin: 0 -1rem -1rem;
 }
 
-.undo-list {
-  position: fixed;
-  bottom: 1rem;
-  left: 1rem;
-  right: 1rem;
-  max-width: 400px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin: 0 auto;
-  padding: 0;
-  list-style: none;
-}
-
-.undo-list li {
+.notice {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background: #fff;
+  padding: 0.25rem 1rem;
+  background: var(--text);
+  color: #fff;
+}
+
+.notice.error {
+  background: var(--danger);
+}
+
+.notice button {
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
 }
